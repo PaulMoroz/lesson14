@@ -1,0 +1,23 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: []
+
+rule_files: []
+
+scrape_configs:
+  # Prometheus itself
+  - job_name: "prometheus"
+    static_configs:
+      - targets: ["localhost:9090"]
+
+  # ML Model metrics from Streamlit metrics server
+  - job_name: "ml-model"
+    static_configs:
+      - targets: ["app:8001"]
+    metrics_path: /metrics
+    scrape_interval: 5s
