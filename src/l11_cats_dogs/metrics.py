@@ -1,9 +1,16 @@
 """Prometheus metrics for ML model monitoring."""
 
-from prometheus_client import Gauge, Histogram, start_http_server
+from prometheus_client import Counter, Gauge, Histogram, start_http_server
 
 # Flag to track if metrics server is already started
 _metrics_server_started = False
+
+# Total predictions counter
+PREDICTION_TOTAL = Counter(
+    "model_prediction_total",
+    "Total number of predictions made",
+    ["model_name", "predicted_class"],
+)
 
 # Prediction latency histogram (in seconds)
 PREDICTION_LATENCY = Histogram(
@@ -59,6 +66,9 @@ def record_prediction(
     latency_seconds: float,
 ) -> None:
     """Record metrics for a single prediction."""
+    PREDICTION_TOTAL.labels(
+        model_name=model_name, predicted_class=predicted_class
+    ).inc()
     PREDICTION_LATENCY.labels(model_name=model_name).observe(latency_seconds)
     PREDICTION_CONFIDENCE.labels(
         model_name=model_name, predicted_class=predicted_class
